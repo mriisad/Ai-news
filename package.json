@@ -1,0 +1,26 @@
+{
+  "name": "ai-daily",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev --host",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview --host",
+    "test": "node --experimental-strip-types --test test/posts.test.ts",
+    "og": "node scripts/generate-og.mjs"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "dependencies": {
+    "@astrojs/rss": "4.0.20",
+    "@astrojs/sitemap": "3.7.7",
+    "@fontsource-variable/fraunces": "5.3.1",
+    "@fontsource-variable/newsreader": "5.3.1",
+    "@fontsource-variable/outfit": "5.3.1",
+    "astro": "7.4.14",
+    "gray-matter": "4.0.3",
+    "sharp": "0.35.6"
+  }
+}

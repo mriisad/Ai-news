@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+
+const description = 'That page is not an edition of AI Daily.';
+---
+
+<Base title="Page not found" description={description} path="/404">
+  <h1 class="page-title">This page is not in the digest.</h1>
+  <p class="standfirst">The edition you wanted is missing, or the address is wrong.</p>
+  <p class="about-link"><a href="/">Back to the latest editions</a></p>
+</Base>

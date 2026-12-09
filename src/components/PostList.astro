@@ -1,0 +1,35 @@
+---
+import { formatDate, type Post } from '../lib/posts';
+import { postPath } from '../lib/site';
+
+interface Props {
+  posts: Post[];
+  featured?: boolean;
+  heading?: 'h2' | 'h3';
+}
+
+const { posts, featured = false, heading = 'h2' } = Astro.props;
+const Title = heading;
+---
+
+<ol class="post-list">
+  {
+    posts.map((post, index) => (
+      <li>
+        <a class="post-card" href={postPath(post.slug)}>
+          <p class="kicker">
+            {featured && index === 0 ? <span class="latest">Latest</span> : null}
+            <time datetime={post.date}>{formatDate(post.date, true)}</time>
+          </p>
+          <Title>{post.title}</Title>
+          <p class="summary">{post.summary}</p>
+          <p class="counts">
+            <span class="count good">Good news · {post.good.length}</span>
+            <span class="count concern">Concerning · {post.concerning.length}</span>
+            <span class="read">Read this edition</span>
+          </p>
+        </a>
+      </li>
+    ))
+  }
+</ol>

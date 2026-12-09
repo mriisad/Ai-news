@@ -1,0 +1,26 @@
+---
+import PostList from '../components/PostList.astro';
+import Base from '../layouts/Base.astro';
+import { getPosts, groupByYear } from '../lib/posts';
+
+const posts = getPosts();
+const groups = groupByYear(posts);
+const description = 'Every edition of AI Daily, newest first.';
+---
+
+<Base title="Archive" description={description} path="/archive">
+  <h1 class="page-title">Archive</h1>
+  <p class="standfirst">{description}</p>
+  {
+    groups.length > 0 ? (
+      groups.map((group) => (
+        <section class="year" aria-labelledby={`year-${group.year}`}>
+          <h2 id={`year-${group.year}`}>{group.year}</h2>
+          <PostList posts={group.posts} heading="h3" />
+        </section>
+      ))
+    ) : (
+      <p class="empty">No editions yet.</p>
+    )
+  }
+</Base>

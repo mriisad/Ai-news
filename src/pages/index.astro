@@ -1,0 +1,40 @@
+---
+import PostList from '../components/PostList.astro';
+import Base from '../layouts/Base.astro';
+import { getPosts } from '../lib/posts';
+import { SITE_DESCRIPTION, SITE_NAME } from '../lib/site';
+
+const posts = getPosts();
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  name: SITE_NAME,
+  description: SITE_DESCRIPTION,
+  url: Astro.site?.toString(),
+  inLanguage: 'en-US',
+};
+---
+
+<Base title={SITE_NAME} description={SITE_DESCRIPTION} path="/" jsonLd={jsonLd}>
+  <h1 class="page-title">Latest editions</h1>
+  <p class="standfirst">
+    A daily digest of AI news. Each edition opens with the useful progress, then the developments that could affect people and the economy.
+  </p>
+  <div class="legend">
+    <p class="legend-good">
+      <strong>The good news</strong>
+      Progress, breakthroughs, achievements, and real benefits.
+    </p>
+    <p class="legend-concern">
+      <strong>The concerning news</strong>
+      Negative developments, and how they might affect humanity or the economy.
+    </p>
+  </div>
+  {
+    posts.length > 0 ? (
+      <PostList posts={posts} featured />
+    ) : (
+      <p class="empty">No editions yet. The next one is a Markdown file in content/posts.</p>
+    )
+  }
+</Base>

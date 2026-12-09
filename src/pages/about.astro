@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import { formatDate, getPosts } from '../lib/posts';
+import { postPath } from '../lib/site';
+
+const first = getPosts().find((post) => post.date === '2026-12-09');
+const description =
+  'A daily digest of AI news: the good, and the concerning. Short stories, each with a source.';
+---
+
+<Base title="About" description={description} path="/about">
+  <article class="article">
+    <h1 class="page-title">About</h1>
+    <p class="deck">
+      AI Daily: The Good and the Concerning is a daily digest of AI news.
+    </p>
+    <p>
+      Each edition has two sections. The good news is progress, breakthroughs, achievements, and real benefits. The concerning news is negative developments, and how they might affect humanity or the economy.
+    </p>
+    <p>
+      Stories stay short on purpose: a heading, two or three sentences, and a link to the source. The aim is to know what happened without living in a feed. There is no account, no comment thread, and no tracker.
+    </p>
+    <p>
+      An edition is dated the day it is published and covers the previous day’s news.
+      {
+        first && (
+          <>
+            {' '}
+            The first edition, <a href={postPath(first.slug)}>{formatDate(first.date)}</a>, is the exception: it was written from reporting published that same day.
+          </>
+        )
+      }
+    </p>
+  </article>
+</Base>

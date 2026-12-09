@@ -1,0 +1,60 @@
+---
+import PostBody from '../../components/PostBody.astro';
+import Base from '../../layouts/Base.astro';
+import { formatDate, getPosts } from '../../lib/posts';
+import { postPath, SITE_NAME } from '../../lib/site';
+
+export function getStaticPaths() {
+  const posts = getPosts();
+  return posts.map((post, index) => ({
+    params: { slug: post.slug },
+    props: {
+      post,
+      newer: posts[index - 1] ?? null,
+      older: posts[index + 1] ?? null,
+    },
+  }));
+}
+
+const { post, newer, older } = Astro.props;
+const canonicalPath = postPath(post.slug);
+const pageUrl = new URL(canonicalPath, Astro.site).toString();
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.title,
+  description: post.summary,
+  datePublished: post.date,
+  dateModified: post.date,
+  mainEntityOfPage: pageUrl,
+  url: pageUrl,
+  image: new URL(`/og/${post.slug}.png`, Astro.site).toString(),
+  inLanguage: 'en-US',
+  author: { '@type': 'Organization', name: SITE_NAME },
+  publisher: { '@type': 'Organization', name: SITE_NAME },
+};
+---
+
+<Base
+  title={post.title}
+  description={post.summary}
+  path={canonicalPath}
+  ogImage={`/og/${post.slug}.png`}
+  type="article"
+  published={post.date}
+  jsonLd={jsonLd}
+>
+  <article class="article">
+    <p class="article-kicker">Daily digest · <time datetime={post.date}>{formatDate(post.date, true)}</time></p>
+    <h1 class="article-title">{post.title}</h1>
+    <PostBody overview={post.overview} good={post.good} concerning={post.concerning} />
+    {
+      (newer || older) && (
+        <nav class="pager" aria-label="Other editions">
+          {older ? <a href={postPath(older.slug)}>Older · {formatDate(older.date)}</a> : <span />}
+          {newer ? <a href={postPath(newer.slug)}>Newer · {formatDate(newer.date)}</a> : <span />}
+        </nav>
+      )
+    }
+  </article>
+</Base>

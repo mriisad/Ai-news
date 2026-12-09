@@ -1,0 +1,52 @@
+---
+import type { Story } from '../lib/posts';
+import { CONCERNING_DEK, GOOD_DEK } from '../lib/site';
+
+interface Props {
+  overview: string;
+  good: Story[];
+  concerning: Story[];
+}
+
+const { overview, good, concerning } = Astro.props;
+---
+
+<p class="deck">{overview}</p>
+<nav class="jumps" aria-label="On this page">
+  <a href="#good-news">The good news · {good.length}</a>
+  <a href="#concerning-news">The concerning news · {concerning.length}</a>
+</nav>
+
+<section id="good-news" class="news news-good" aria-labelledby="good-heading">
+  <h2 id="good-heading">The good news</h2>
+  <p class="section-dek">{GOOD_DEK}</p>
+  {
+    good.map((story) => (
+      <article class="story">
+        <h3>{story.heading}</h3>
+        <p>{story.body}</p>
+        <p class="source">
+          <span>Source</span>{' '}
+          <a href={story.sourceUrl}>{story.sourceLabel}</a>
+        </p>
+      </article>
+    ))
+  }
+</section>
+
+<section id="concerning-news" class="news news-concern" aria-labelledby="concern-heading">
+  <h2 id="concern-heading">The concerning news</h2>
+  <p class="section-dek">{CONCERNING_DEK}</p>
+  {
+    concerning.map((story) => (
+      <article class="story">
+        <h3>{story.heading}</h3>
+        <p>{story.body}</p>
+        <p class="source">
+          <span>Source</span>{' '}
+          <a href={story.sourceUrl}>{story.sourceLabel}</a>
+        </p>
+      </article>
+    ))
+  }
+</section>
