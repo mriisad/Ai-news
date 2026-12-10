@@ -113,7 +113,7 @@ The dev server runs at <http://localhost:4321>. `npm run build` writes the stati
 
 ## Deploy on Vercel
 
-Import this repository. Vercel detects Astro. Leave the framework defaults: install with `npm install`, build with `npm run build` or `astro build`, and publish the `dist` directory. There is no `vercel.json` and no adapter, because the site is fully static.
+Import this repository. Vercel detects Astro. Leave the framework defaults: install with `npm install`, build with `npm run build` or `astro build`, and publish the `dist` directory. There is no adapter, because the site is fully static. `vercel.json` turns on clean URLs and turns off trailing slashes, so `/about`, `/archive`, and `/posts/YYYY-MM-DD` match the links, the canonical URLs, and the RSS items. The build writes each of those routes as `index.html` inside a directory.
 
 Canonical, RSS, and sitemap URLs use, in order:
 

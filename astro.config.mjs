@@ -22,7 +22,9 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'never',
   build: {
-    format: 'file',
+    // Each page is a directory index so /about and /posts/YYYY-MM-DD exist
+    // without a .html suffix. vercel.json keeps those URLs slash-free.
+    format: 'directory',
   },
   integrations: [
     {

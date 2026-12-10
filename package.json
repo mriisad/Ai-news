@@ -7,7 +7,7 @@
     "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev --host",
     "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
     "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview --host",
-    "test": "node --experimental-strip-types --test test/posts.test.ts",
+    "test": "node --experimental-strip-types --test test/posts.test.ts test/links.test.ts",
     "og": "node scripts/generate-og.mjs"
   },
   "engines": {

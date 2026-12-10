@@ -32,7 +32,7 @@ export function GET(context: { site: URL | string }) {
       title: post.title,
       pubDate: new Date(`${post.date}T12:00:00.000Z`),
       description: post.summary,
-      link: postPath(post.slug),
+      link: new URL(postPath(post.slug), context.site).href,
       content: `<p>${escapeHtml(post.overview)}</p>${storiesHtml('The good news', post.good)}${storiesHtml('The concerning news', post.concerning)}`,
     })),
   });
