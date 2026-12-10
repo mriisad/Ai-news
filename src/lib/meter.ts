@@ -1,12 +1,10 @@
 /**
- * Turns the optional post scores into the three meter presentations.
- * The author sets progress_score and risk_score. Alarm-bell stories
- * (insiders leaving a lab and sounding the alarm) should already be
- * reflected in risk_score; the count is shown beside the reading.
- *
- * The clock's even-day baseline is 90 seconds to midnight. A day with
- * more progress than risk moves further from midnight, four seconds
- * per point. The hand never goes inside 15 seconds or beyond 10 minutes.
+ * The forecast and the 1–10 index come from risk_score only.
+ * Index = min(10, max(1, round(risk_score / 10))).
+ * Scores of 0–4 round to 0 and are shown as 1.
+ * Bands: 1–2 Sunny, 3–4 Partly cloudy, 5–7 Storm warning, 8–10 Severe.
+ * progress_score is displayed on its own bar and does not change the label.
+ * Alarm-bell stories should already be reflected in risk_score.
  */
 
 export type Forecast = 'Sunny' | 'Partly cloudy' | 'Storm warning' | 'Severe';
@@ -14,10 +12,7 @@ export type Forecast = 'Sunny' | 'Partly cloudy' | 'Storm warning' | 'Severe';
 export interface MeterReading {
   progress: number;
   risk: number;
-  secondsToMidnight: number;
-  /** -1 is fully hopeful, 1 is fully alarming. */
-  tilt: number;
-  /** 1 is calm, 10 is severe. */
+  /** 1 is calm, 10 is severe. Derived only from risk. */
   riskIndex: number;
   forecast: Forecast;
   alarmCount: number;
@@ -27,25 +22,44 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
+export function riskIndexFromScore(risk: number): number {
+  const rounded = Math.round(clamp(risk, 0, 100) / 10);
+  return clamp(rounded, 1, 10);
+}
+
+export function forecastFromIndex(index: number): Forecast {
+  if (index <= 2) return 'Sunny';
+  if (index <= 4) return 'Partly cloudy';
+  if (index <= 7) return 'Storm warning';
+  return 'Severe';
+}
+
 export function readMeter(progress: number, risk: number, alarmCount = 0): MeterReading {
   const safeProgress = clamp(Math.round(progress), 0, 100);
   const safeRisk = clamp(Math.round(risk), 0, 100);
-  const secondsToMidnight = clamp(Math.round(90 + (safeProgress - safeRisk) * 4), 15, 600);
-  const net = safeProgress - safeRisk;
-  const forecast: Forecast =
-    net >= 25 ? 'Sunny' : net >= 5 ? 'Partly cloudy' : net >= -20 ? 'Storm warning' : 'Severe';
-  const riskIndex = clamp(Math.round((safeRisk * 0.75 + (100 - safeProgress) * 0.25) / 10), 1, 10);
+  const riskIndex = riskIndexFromScore(safeRisk);
   return {
     progress: safeProgress,
     risk: safeRisk,
-    secondsToMidnight,
-    tilt: (safeRisk - safeProgress) / 100,
     riskIndex,
-    forecast,
+    forecast: forecastFromIndex(riskIndex),
     alarmCount,
   };
 }
 
-export function clockLabel(seconds: number): string {
-  return `${seconds} seconds to midnight`;
+export function riskTrend(
+  posts: Array<{ date: string; progressScore: number | null; riskScore: number | null }>,
+  throughDate?: string,
+): Array<number | null> {
+  const values = posts
+    .filter((post) => !throughDate || post.date <= throughDate)
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
+    .slice(-7)
+    .map((post) =>
+      post.progressScore == null || post.riskScore == null
+        ? null
+        : readMeter(post.progressScore, post.riskScore).riskIndex,
+    );
+  while (values.length < 7) values.unshift(null);
+  return values;
 }

@@ -65,7 +65,7 @@ date: "2026-12-09"
 summary: "December 9 brought sharper scientific tools, from a model that identifies unknown molecules to methods that shrink large neural networks. It also brought US and European proposals to limit self-policing, algorithmic firing, and layoffs that never mention AI."
 progress_score: 68
 risk_score: 61
-meter_note: "Sample reading: scientific gains outweigh the day's warnings by a little, but the clock stays near midnight because uncontrolled models, automated firing, and silent layoffs are already on the table."
+meter_note: "Sample reading: a risk score of 61 is a storm warning on the index, even though the day's research still outruns those warnings."
 ---
 
 The day's research made two practical promises: name the chemicals instruments cannot, and run strong models on hardware that is small and cheap. Alongside that progress, lawmakers moved to treat unsafe models, automated firing, and silent AI layoffs as problems for people and the economy, not only for companies.
@@ -111,7 +111,18 @@ On January 1, California's SB 951 starts requiring larger employers to say when 
 [KQED](https://www.kqed.org/news/12113123/california-will-soon-require-employers-to-state-it-plainly-when-ai-replaces-workers)
 ```
 
-The clock, gauge, or forecast is computed from the two scores. An even day sits at 90 seconds to midnight. Each point of progress beyond risk moves the clock four seconds further away, and each point of risk beyond progress moves it four seconds closer. The hand stays between 15 seconds and 10 minutes.
+The forecast label and the 1–10 risk index come from `risk_score` only. `progress_score` is the progress bar and does not change the label or the index.
+
+Index = `min(10, max(1, round(risk_score / 10)))`. Scores of 0–4 round to 0 and are shown as 1. A score of 100 is 10. December 9’s risk score of 61 is index 6.
+
+| Index | Forecast |
+| --- | --- |
+| 1–2 | Sunny |
+| 3–4 | Partly cloudy |
+| 5–7 | Storm warning |
+| 8–10 | Severe |
+
+The sparkline plots that index for up to seven editions. Days without a post stay empty.
 
 ### Full example
 
@@ -122,6 +133,9 @@ This is the whole file `content/posts/2026-12-09.md`. Copy it and replace the te
 title: "Sharper scientific tools, and a harder line on who controls AI"
 date: "2026-12-09"
 summary: "December 9 brought sharper scientific tools, from a model that identifies unknown molecules to methods that shrink large neural networks. It also brought US and European proposals to limit self-policing, algorithmic firing, and layoffs that never mention AI."
+progress_score: 68
+risk_score: 61
+meter_note: "Sample reading: a risk score of 61 is a storm warning on the index, even though the day's research still outruns those warnings."
 ---
 
 The day's research made two practical promises: name the chemicals instruments cannot, and run strong models on hardware that is small and cheap. Alongside that progress, lawmakers moved to treat unsafe models, automated firing, and silent AI layoffs as problems for people and the economy, not only for companies.
@@ -191,4 +205,4 @@ Set `SITE` when the public domain should not follow the Vercel project domain.
 
 ## Fonts
 
-Pages use Fraunces, Newsreader, and Outfit from Fontsource (SIL Open Font License). Social card images are drawn with Liberation fonts, also under the SIL Open Font License. See `assets/fonts/LICENSE-liberation.txt`.
+Pages use Syne and Space Grotesk from Fontsource (SIL Open Font License). Social card images are drawn with Liberation fonts, also under the SIL Open Font License. See `assets/fonts/LICENSE-liberation.txt`.

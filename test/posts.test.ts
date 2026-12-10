@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { clockLabel, readMeter } from '../src/lib/meter.ts';
+import { forecastFromIndex, readMeter, riskIndexFromScore, riskTrend } from '../src/lib/meter.ts';
 import { alarmCount, countSentences, formatDate, getPosts, groupByYear, parsePost } from '../src/lib/posts.ts';
 
 const samplePath = 'content/posts/2026-12-09.md';
@@ -39,13 +39,24 @@ test('the sample edition parses and matches the README example', () => {
 
 test('the risk meter reads sample scores and optional alarm bells', () => {
   const reading = readMeter(68, 61, 0);
-  assert.equal(reading.secondsToMidnight, 118);
-  assert.equal(clockLabel(reading.secondsToMidnight), '118 seconds to midnight');
-  assert.equal(reading.forecast, 'Partly cloudy');
-  assert.equal(reading.riskIndex, 5);
-  assert.equal(readMeter(0, 100).secondsToMidnight, 15);
+  assert.equal(reading.riskIndex, 6);
+  assert.equal(reading.forecast, 'Storm warning');
+  assert.equal(reading.progress, 68);
+  assert.equal(riskIndexFromScore(0), 1);
+  assert.equal(riskIndexFromScore(4), 1);
+  assert.equal(riskIndexFromScore(5), 1);
+  assert.equal(riskIndexFromScore(100), 10);
+  assert.equal(forecastFromIndex(1), 'Sunny');
+  assert.equal(forecastFromIndex(2), 'Sunny');
+  assert.equal(forecastFromIndex(3), 'Partly cloudy');
+  assert.equal(forecastFromIndex(4), 'Partly cloudy');
+  assert.equal(forecastFromIndex(5), 'Storm warning');
+  assert.equal(forecastFromIndex(7), 'Storm warning');
+  assert.equal(forecastFromIndex(8), 'Severe');
+  assert.equal(forecastFromIndex(10), 'Severe');
   assert.equal(readMeter(100, 0).forecast, 'Sunny');
-  assert.equal(readMeter(10, 90).forecast, 'Severe');
+  assert.equal(readMeter(0, 100).forecast, 'Severe');
+  assert.deepEqual(riskTrend(getPosts()), [null, null, null, null, null, null, 6]);
 
   const alarmed = parsePost(
     sample.replace(

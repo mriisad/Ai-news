@@ -510,7 +510,7 @@ main {
   margin: 0 0 1.6rem;
 }
 
-.gauge-card {
+.forecast-card {
   grid-row: span 2;
   padding: 1.1rem 1.2rem 1rem;
 }
@@ -525,68 +525,122 @@ main {
   grid-column: 1 / -1;
 }
 
-.gauge {
-  display: block;
-  width: min(100%, 28rem);
-  height: auto;
-  margin: 0.2rem auto 0;
-}
-
-.gauge-track,
-.gauge-arc {
-  fill: none;
-  stroke-width: 16;
-  stroke-linecap: round;
-}
-
-.gauge-track {
-  stroke: color-mix(in srgb, var(--ink) 12%, transparent);
-}
-
-.gauge-arc {
-  stroke: url('#gauge-gradient');
-}
-
-.needle {
-  stroke: var(--ink);
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-
-.needle-pin {
-  fill: var(--ink);
-}
-
-.gauge-ends {
+.forecast-row {
   display: flex;
-  justify-content: space-between;
-  margin-top: -0.35rem;
-  color: var(--ink-soft);
-  font-family: var(--sans);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 0.35rem;
 }
 
-.gauge-ends span:first-child {
-  color: var(--good-ink);
+.forecast-icon {
+  width: 3.4rem;
+  height: 3.4rem;
+  flex: none;
+  color: var(--concern);
 }
 
-.gauge-ends span:last-child {
-  color: var(--concern-ink);
+.forecast-icon circle,
+.forecast-icon path,
+.forecast-icon line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.gauge-stance,
-.score-num {
-  margin: 0.35rem 0 0;
+.forecast-sunny .forecast-icon {
+  color: var(--good);
+}
+
+.forecast-partly-cloudy .forecast-icon {
+  color: #d7e36a;
+}
+
+.forecast-partly-cloudy .forecast-icon circle {
+  fill: color-mix(in srgb, #ffe08a 35%, transparent);
+}
+
+.forecast-severe .forecast-icon {
+  color: #ff6b8a;
+}
+
+.forecast-name,
+.score-num,
+.index-num {
+  margin: 0;
   font-family: var(--serif);
   font-weight: 740;
   letter-spacing: -0.04em;
 }
 
-.gauge-stance {
+.forecast-name {
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  line-height: 1;
+}
+
+.index-num {
+  margin-top: 0.25rem;
   font-size: 1.7rem;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.index-num span {
+  margin-left: 0.1rem;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.spark-label {
+  margin: 0.85rem 0 0.15rem;
+  color: var(--ink-soft);
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.spark {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.spark-base {
+  stroke: color-mix(in srgb, var(--ink) 18%, transparent);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 4;
+}
+
+.spark-line {
+  fill: none;
+  stroke: var(--concern);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 240;
+  stroke-dashoffset: 240;
+  animation: draw 0.9s ease 0.1s forwards;
+}
+
+.spark-dot {
+  fill: var(--concern);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop 0.4s ease 0.25s both;
+}
+
+.spark-note {
+  margin: 0.15rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+}
+
+.score-num {
+  margin: 0.35rem 0 0;
 }
 
 .score-num {
@@ -625,6 +679,19 @@ main {
 .bar-fill.risk {
   background: var(--concern);
   color: var(--concern);
+}
+
+@keyframes draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes pop {
+  from { transform: scale(0.4); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spark-line { stroke-dashoffset: 0; }
 }
 
 .why {
@@ -691,12 +758,12 @@ main {
     display: none;
   }
 
-  .gauge {
-    width: 15.5rem;
+  .forecast-card {
+    grid-row: auto;
   }
 
-  .gauge-stance {
-    font-size: 1.4rem;
+  .forecast-name {
+    font-size: 1.55rem;
   }
 
   .score-num {
@@ -716,10 +783,6 @@ main {
   .legend,
   .meter {
     grid-template-columns: 1fr;
-  }
-
-  .gauge-card {
-    grid-row: auto;
   }
 
   .story h3 {
