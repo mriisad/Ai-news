@@ -1,79 +1,63 @@
 ---
 import { alarmCount, type Post } from '../lib/posts';
-import { readMeter } from '../lib/meter';
+import { clockLabel, readMeter } from '../lib/meter';
 
 interface Props {
   post: Post;
-  trend: Array<number | null>;
 }
 
-const { post, trend } = Astro.props;
+const { post } = Astro.props;
 const alarms = alarmCount(post);
 const reading =
   post.progressScore != null && post.riskScore != null
     ? readMeter(post.progressScore, post.riskScore, alarms)
     : null;
-const forecastClass = reading ? reading.forecast.toLowerCase().replace(' ', '-') : '';
-const points = trend.map((value, index) => {
-  if (value == null) return null;
-  const x = 16 + index * 40;
-  const y = 12 + (1 - (value - 1) / 9) * 48;
-  return { x, y, value };
-});
-const known = points.filter((point): point is { x: number; y: number; value: number } => point != null);
-const sparkPath = known.map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`).join(' ');
+
+const ticks = reading
+  ? Array.from({ length: 60 }, (_, index) => {
+      const theta = (index / 60) * Math.PI * 2 - Math.PI / 2;
+      const major = index % 5 === 0;
+      const inner = major ? 74 : 82;
+      const outer = 90;
+      return {
+        x1: 100 + Math.cos(theta) * inner,
+        y1: 100 + Math.sin(theta) * inner,
+        x2: 100 + Math.cos(theta) * outer,
+        y2: 100 + Math.sin(theta) * outer,
+        major,
+      };
+    })
+  : [];
+
+const handAngle = reading ? -((reading.secondsToMidnight / 60) * 6) : 0;
 ---
 
 {
   reading && (
-    <section class="meter" aria-label="AI Risk Meter">
-      <div class={`glass forecast-card forecast-${forecastClass}`}>
-        <p class="meter-kicker">Today's forecast</p>
-        <div class="forecast-row">
-          <svg class="forecast-icon" viewBox="0 0 48 48" aria-hidden="true">
-            {reading.forecast === 'Sunny' && (
-              <g>
-                <circle cx="24" cy="24" r="8" />
-                {Array.from({ length: 8 }, (_, index) => (
-                  <line x1="24" y1="6" x2="24" y2="11" transform={`rotate(${index * 45} 24 24)`} />
-                ))}
+    <section class="meter" aria-label="Minutes to midnight">
+      <div class="glass clock-card">
+        <p class="meter-kicker">Minutes to midnight</p>
+        <div class="clock-row">
+          <div class="clock-wrap">
+            <svg class="clock" viewBox="0 0 200 200" role="img" aria-label={clockLabel(reading.secondsToMidnight)}>
+              <circle class="clock-face" cx="100" cy="100" r="94" />
+              {ticks.map((tick) => (
+                <line
+                  x1={tick.x1}
+                  y1={tick.y1}
+                  x2={tick.x2}
+                  y2={tick.y2}
+                  class:list={['tick', tick.major && 'tick-major']}
+                />
+              ))}
+              <g class="hand" transform={`rotate(${handAngle} 100 100)`}>
+                <line x1="100" y1="108" x2="100" y2="34" />
               </g>
-            )}
-            {reading.forecast === 'Partly cloudy' && (
-              <g>
-                <circle cx="18" cy="18" r="7" />
-                <path d="M16 34h16a7 7 0 0 0 0-14 9 9 0 0 0-17.2 2.2A6.5 6.5 0 0 0 16 34z" />
-              </g>
-            )}
-            {reading.forecast === 'Storm warning' && (
-              <g>
-                <path d="M14 30h18a6 6 0 0 0 0-12 8 8 0 0 0-15.4 2A5.5 5.5 0 0 0 14 30z" />
-                <path d="M23 27l-4 8h6l-3 8 9-13h-6l3-3z" />
-              </g>
-            )}
-            {reading.forecast === 'Severe' && <path d="M24 6 42 38H6L24 6zm0 13v9m0 4v2.5" />}
-          </svg>
-          <div>
-            <p class="forecast-name">{reading.forecast}</p>
-            <p class="index-num">
-              {reading.riskIndex}
-              <span>/10</span>
-            </p>
+              <circle class="clock-pin" cx="100" cy="100" r="4.5" />
+            </svg>
           </div>
+          <p class="clock-readout">{clockLabel(reading.secondsToMidnight)}</p>
         </div>
-        <p class="spark-label">7-day trend</p>
-        <svg class="spark" viewBox="0 0 280 78" role="img" aria-label={`Seven day risk index, today ${reading.riskIndex} of 10`}>
-          <line class="spark-base" x1="12" y1="62" x2="268" y2="62" />
-          {sparkPath && <path class="spark-line" d={sparkPath} />}
-          {known.map((point) => (
-            <circle class="spark-dot" cx={point.x} cy={point.y} r="4.5" />
-          ))}
-        </svg>
-        <p class="spark-note">
-          {known.length === 1
-            ? 'One edition so far. The line fills in as days are added.'
-            : 'Risk index for the latest editions.'}
-        </p>
       </div>
       <div class="glass score-card">
         <p class="score-label">Progress score</p>

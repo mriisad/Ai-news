@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="AI Daily">
-  <rect width="32" height="32" rx="6" fill="#1c1915"/>
-  <rect x="6" y="6" width="8" height="20" rx="1.5" fill="#7dcea0"/>
-  <rect x="18" y="6" width="8" height="20" rx="1.5" fill="#e7b56a"/>
+  <rect width="32" height="32" rx="6" fill="#070910"/>
+  <rect x="6" y="6" width="8" height="20" rx="1.5" fill="#8eb4d4"/>
+  <rect x="18" y="6" width="8" height="20" rx="1.5" fill="#ff5a5a"/>
 </svg>

@@ -2,7 +2,6 @@
 import PostList from '../components/PostList.astro';
 import RiskMeter from '../components/RiskMeter.astro';
 import Base from '../layouts/Base.astro';
-import { riskTrend } from '../lib/meter';
 import { getPosts } from '../lib/posts';
 import { SITE_DESCRIPTION, SITE_NAME } from '../lib/site';
 
@@ -18,7 +17,7 @@ const jsonLd = {
 ---
 
 <Base title={SITE_NAME} description={SITE_DESCRIPTION} path="/" jsonLd={jsonLd}>
-  {posts[0] && <RiskMeter post={posts[0]} trend={riskTrend(posts)} />}
+  {posts[0] && <RiskMeter post={posts[0]} />}
   <h1 class="page-title">Latest editions</h1>
   <p class="standfirst">
     A daily digest of AI news. Each edition opens with the useful progress, then the developments that could affect people and the economy.

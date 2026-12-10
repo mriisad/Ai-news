@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { forecastFromIndex, readMeter, riskIndexFromScore, riskTrend } from '../src/lib/meter.ts';
+import { clockLabel, readMeter } from '../src/lib/meter.ts';
 import { alarmCount, countSentences, formatDate, getPosts, groupByYear, parsePost } from '../src/lib/posts.ts';
 
 const editionPath = 'content/posts/2026-12-09.md';
@@ -99,74 +99,18 @@ test('published editions match the format', () => {
   assert.ok(example.concerning.some((story) => story.alarm));
 });
 
-test('the risk meter derives the forecast from risk_score and keeps alarm bells optional', () => {
-  assert.equal(riskIndexFromScore(0), 1);
-  assert.equal(riskIndexFromScore(4), 1);
-  assert.equal(riskIndexFromScore(5), 1);
-  assert.equal(riskIndexFromScore(61), 6);
-  assert.equal(riskIndexFromScore(71), 7);
-  assert.equal(riskIndexFromScore(100), 10);
-  assert.equal(forecastFromIndex(1), 'Sunny');
-  assert.equal(forecastFromIndex(2), 'Sunny');
-  assert.equal(forecastFromIndex(3), 'Partly cloudy');
-  assert.equal(forecastFromIndex(4), 'Partly cloudy');
-  assert.equal(forecastFromIndex(5), 'Storm warning');
-  assert.equal(forecastFromIndex(7), 'Storm warning');
-  assert.equal(forecastFromIndex(8), 'Severe');
-  assert.equal(forecastFromIndex(10), 'Severe');
-
+test('the clock maps progress and risk to seconds before midnight', () => {
   const reading = readMeter(62, 71, 2);
-  assert.equal(reading.riskIndex, 7);
-  assert.equal(reading.forecast, 'Storm warning');
+  assert.equal(reading.secondsToMidnight, 54);
+  assert.equal(clockLabel(reading.secondsToMidnight), '54 seconds to midnight');
   assert.equal(reading.progress, 62);
+  assert.equal(reading.risk, 71);
   assert.equal(reading.alarmCount, 2);
-  assert.equal(readMeter(100, 0).forecast, 'Sunny');
-  assert.equal(readMeter(0, 100).forecast, 'Severe');
-
-  assert.deepEqual(riskTrend([]), [null, null, null, null, null, null, null]);
-  assert.deepEqual(riskTrend([{ date: '2026-12-09', progressScore: 62, riskScore: 71 }]), [
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    7,
-  ]);
-  assert.deepEqual(
-    riskTrend([
-      { date: '2026-12-01', progressScore: 1, riskScore: 0 },
-      { date: '2026-12-02', progressScore: 1, riskScore: 25 },
-      { date: '2026-12-03', progressScore: 1, riskScore: 35 },
-      { date: '2026-12-04', progressScore: 1, riskScore: 45 },
-      { date: '2026-12-05', progressScore: 1, riskScore: 55 },
-      { date: '2026-12-06', progressScore: 1, riskScore: 75 },
-      { date: '2026-12-07', progressScore: 1, riskScore: 85 },
-      { date: '2026-12-08', progressScore: 1, riskScore: 100 },
-    ]),
-    [3, 4, 5, 6, 8, 9, 10],
-  );
-  assert.deepEqual(
-    riskTrend(
-      [
-        { date: '2026-12-08', progressScore: 10, riskScore: 20 },
-        { date: '2026-12-09', progressScore: 62, riskScore: 71 },
-      ],
-      '2026-12-08',
-    ),
-    [null, null, null, null, null, null, 2],
-  );
-
-  const posts = getPosts();
-  const trend = riskTrend(posts);
-  assert.equal(trend.length, 7);
-  const newest = posts[0];
-  assert.ok(newest);
-  const expected =
-    newest.progressScore == null || newest.riskScore == null
-      ? null
-      : riskIndexFromScore(newest.riskScore);
-  assert.equal(trend.at(-1), expected);
+  assert.equal(readMeter(50, 50).secondsToMidnight, 90);
+  assert.equal(readMeter(68, 61).secondsToMidnight, 118);
+  assert.equal(readMeter(0, 100).secondsToMidnight, 15);
+  assert.equal(readMeter(100, 0).secondsToMidnight, 490);
+  assert.equal(readMeter(100.4, -3).secondsToMidnight, 490);
 
   const alarmed = parsePost(
     fixture.replace('### Two\n\nAlso two sentences.', '### Two\n\nAlarm bells\nAlso two sentences.'),

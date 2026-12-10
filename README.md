@@ -88,18 +88,11 @@ Two or three sentences of concerning news. This is the second sentence.
 [Publication](https://example.com/other)
 ```
 
-The forecast label and the 1–10 risk index come from `risk_score` only. `progress_score` is the progress bar and does not change the label or the index.
+The minutes-to-midnight clock uses both scores. An even day, where they are equal, is 90 seconds to midnight. Each point of progress above risk moves the hand four seconds farther from midnight. Each point of risk above progress moves it four seconds closer. The hand never goes inside 15 seconds or beyond 10 minutes (600 seconds).
 
-Index = `min(10, max(1, round(risk_score / 10)))`. Scores of 0–4 round to 0 and are shown as 1. A score of 100 is 10. A risk score of 61 is index 6.
+`seconds = clamp(round(90 + (progress_score - risk_score) * 4), 15, 600)`
 
-| Index | Forecast |
-| --- | --- |
-| 1–2 | Sunny |
-| 3–4 | Partly cloudy |
-| 5–7 | Storm warning |
-| 8–10 | Severe |
-
-The sparkline plots that index for up to seven editions. Days without a post stay empty.
+`progress_score` is also the progress bar. `risk_score` is the risk bar. Neither bar changes the other's fill.
 
 ## Local development
 

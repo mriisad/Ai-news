@@ -2,7 +2,6 @@
 import PostBody from '../../components/PostBody.astro';
 import RiskMeter from '../../components/RiskMeter.astro';
 import Base from '../../layouts/Base.astro';
-import { riskTrend } from '../../lib/meter';
 import { formatDate, getPosts } from '../../lib/posts';
 import { postPath, SITE_NAME } from '../../lib/site';
 
@@ -46,7 +45,7 @@ const jsonLd = {
   published={post.date}
   jsonLd={jsonLd}
 >
-  <RiskMeter post={post} trend={riskTrend(getPosts(), post.date)} />
+  <RiskMeter post={post} />
   <article class="article">
     <p class="article-kicker">Daily digest · <time datetime={post.date}>{formatDate(post.date, true)}</time></p>
     <h1 class="article-title">{post.title}</h1>

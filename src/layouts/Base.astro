@@ -38,7 +38,7 @@ const pageTitle = path === '/' ? SITE_NAME : `${title} · ${SITE_SHORT}`;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#07080d" />
+    <meta name="theme-color" content="#070910" />
     <script is:inline>
       (function () {
         try {
@@ -46,7 +46,7 @@ const pageTitle = path === '/' ? SITE_NAME : `${title} · ${SITE_SHORT}`;
           var theme = stored === 'light' || stored === 'dark' ? stored : 'dark';
           document.documentElement.setAttribute('data-theme', theme);
           var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', theme === 'dark' ? '#07080d' : '#eef1f6');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#070910' : '#f4f1ea');
         } catch (e) {}
       })();
     </script>
@@ -136,7 +136,7 @@ const pageTitle = path === '/' ? SITE_NAME : `${title} · ${SITE_SHORT}`;
           try {
             localStorage.setItem('theme', theme);
           } catch (e) {}
-          if (meta) meta.setAttribute('content', theme === 'dark' ? '#07080d' : '#eef1f6');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#070910' : '#f4f1ea');
           if (button) button.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
           if (label) label.textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
         }

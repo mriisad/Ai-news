@@ -86,16 +86,16 @@ function card({ eyebrow, title }) {
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" xmlns="http://www.w3.org/2000/svg">
-  <rect width="${WIDTH}" height="${HEIGHT}" fill="#f3eee4"/>
-  <rect width="${WIDTH}" height="18" fill="#1c1915"/>
-  <rect y="612" width="600" height="18" fill="#0d6b45"/>
-  <rect x="600" y="612" width="600" height="18" fill="#8a4b08"/>
-  <text x="72" y="92" fill="#534c43" font-family="Liberation Sans" font-size="22" font-weight="700" letter-spacing="3.5">${escapeXml(eyebrow)}</text>
-  <text x="72" y="${titleY}" fill="#1c1915" font-family="Liberation Serif" font-size="${laid.size}" font-weight="700">${titleSpans}</text>
-  <text x="72" y="536" fill="#0d6b45" font-family="Liberation Sans" font-size="22" font-weight="700" letter-spacing="1.5">THE GOOD NEWS</text>
-  <text x="628" y="536" fill="#8a4b08" font-family="Liberation Sans" font-size="22" font-weight="700" letter-spacing="1.5">THE CONCERNING NEWS</text>
-  <text x="72" y="574" fill="#084832" font-family="Liberation Serif" font-size="24">Progress and real benefits</text>
-  <text x="628" y="574" fill="#6a3804" font-family="Liberation Serif" font-size="24">Risks to people and the economy</text>
+  <rect width="${WIDTH}" height="${HEIGHT}" fill="#070910"/>
+  <rect width="${WIDTH}" height="18" fill="#f3f1ea"/>
+  <rect y="612" width="600" height="18" fill="#8eb4d4"/>
+  <rect x="600" y="612" width="600" height="18" fill="#ff5a5a"/>
+  <text x="72" y="92" fill="#c9c6bc" font-family="Liberation Sans" font-size="22" font-weight="700" letter-spacing="3.5">${escapeXml(eyebrow)}</text>
+  <text x="72" y="${titleY}" fill="#f3f1ea" font-family="Liberation Serif" font-size="${laid.size}" font-weight="700">${titleSpans}</text>
+  <text x="72" y="536" fill="#8eb4d4" font-family="Liberation Sans" font-size="22" font-weight="700" letter-spacing="1.5">THE GOOD NEWS</text>
+  <text x="628" y="536" fill="#ff5a5a" font-family="Liberation Sans" font-size="22" font-weight="700" letter-spacing="1.5">THE CONCERNING NEWS</text>
+  <text x="72" y="574" fill="#d7e6f4" font-family="Liberation Serif" font-size="24">Progress and real benefits</text>
+  <text x="628" y="574" fill="#ffd0cc" font-family="Liberation Serif" font-size="24">Risks to people and the economy</text>
 </svg>`;
 }
 
@@ -144,9 +144,9 @@ export async function generateOg() {
 
   const icon = `<?xml version="1.0" encoding="UTF-8"?>
 <svg width="180" height="180" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
-  <rect width="180" height="180" rx="36" fill="#1c1915"/>
-  <rect x="36" y="38" width="46" height="104" rx="6" fill="#7dcea0"/>
-  <rect x="98" y="38" width="46" height="104" rx="6" fill="#e7b56a"/>
+  <rect width="180" height="180" rx="36" fill="#070910"/>
+  <rect x="36" y="38" width="46" height="104" rx="6" fill="#8eb4d4"/>
+  <rect x="98" y="38" width="46" height="104" rx="6" fill="#ff5a5a"/>
 </svg>`;
   await sharp(Buffer.from(icon)).png().toFile(path.join(publicDir, 'apple-touch-icon.png'));
 }
