@@ -23,7 +23,7 @@ Publishing a day is one new file. No database and no CMS.
 
 Files in `content/posts` whose names start with `_` are drafts. They are ignored.
 
-An edition dated `D` should cover AI news from the previous calendar day. The checked-in edition `2026-12-09` is the exception: every story is taken from reporting published on 9 December 2026, because that was the day that could be verified when the site was created. Do not invent news, and do not present an unverified claim as fact. Open the source before you link it.
+An edition dated `D` should cover AI news from the previous calendar day. Do not invent news, and do not present an unverified claim as fact. Open the source before you link it.
 
 ### File format
 
@@ -48,7 +48,7 @@ The good news is progress, breakthroughs, achievements, and real benefits. The c
 
 ### AI Risk Meter
 
-These three frontmatter fields are optional, and they travel together. Leave all of them out to publish an edition with no meter. The December 9 numbers are sample values, not a measurement.
+These three frontmatter fields are optional, and they travel together. Leave all of them out to publish an edition with no meter.
 
 | Field | Rule |
 | --- | --- |
@@ -60,60 +60,37 @@ To mark an insider-warning story, put `Alarm bells` on its own line between the 
 
 ```markdown
 ---
-title: "Sharper scientific tools, and a harder line on who controls AI"
-date: "2026-12-09"
-summary: "December 9 brought sharper scientific tools, from a model that identifies unknown molecules to methods that shrink large neural networks. It also brought US and European proposals to limit self-policing, algorithmic firing, and layoffs that never mention AI."
-progress_score: 68
-risk_score: 61
-meter_note: "Sample reading: a risk score of 61 is a storm warning on the index, even though the day's research still outruns those warnings."
+title: "Format example"
+date: "2026-01-01"
+summary: "One or two sentences for the home page and the feed. This second sentence is optional."
+progress_score: 40
+risk_score: 55
+meter_note: "One sentence explaining why the reading looks the way it does."
 ---
 
-The day's research made two practical promises: name the chemicals instruments cannot, and run strong models on hardware that is small and cheap. Alongside that progress, lawmakers moved to treat unsafe models, automated firing, and silent AI layoffs as problems for people and the economy, not only for companies.
+One or two sentences that open the edition, before either section heading.
 
 ## The good news
 
-### A model that names unknown molecules
+### A short heading
 
-MIT researchers published ICEBERG 2.0, a deep-learning model that predicts how an unknown molecule would break apart in a mass spectrometer and then ranks the most likely chemical structures. In tests it placed the right molecule among its top 10 guesses with up to 92 percent accuracy, and it was 15 percent better at naming the structure on the first try than the earlier version. Reported in Nature Methods, it was demonstrated on depression biomarkers and on a previously unknown chemical that forms when a pesticide breaks down in water.
+Two or three sentences of good news. This is the second sentence.
 
-[MIT News](https://news.mit.edu/2026/better-way-to-identify-unknown-molecules-1209)
-
-### Smaller models that keep up with large ones
-
-Network of Theseus, from an MIT-led team, transfers what a large neural network has learned into a smaller design that needs less memory and power. Tested networks gained about 22 percent compared with replacing layers at random, and the smaller models matched transformers and convolutional networks. The guide model does not have to be trained on the final task, which could cut the cost of putting capable models on medical devices and other small hardware.
-
-[MIT News](https://news.mit.edu/2026/designing-deep-learning-models-require-less-memory-power-when-deployed-1209)
-
-### A faster diffusion language model
-
-NVIDIA researchers described DiLaDiff, a diffusion language model that learns a compact latent space so it can keep track of relationships between the words it generates. They report that, even before distillation, it beat a masked-diffusion baseline and sped up inference, and that distillation makes the extra step cheap relative to decoding. The work is dated December 9 and is listed as a NeurIPS 2026 paper.
-
-[NVIDIA Research](https://research.nvidia.com/publication/2026-12_diladiff-distilled-latent-augmented-diffusion-language-modeling)
+[Publication](https://example.com/story)
 
 ## The concerning news
 
-### Jail time, inspectors, and a proposed ban on runaway models
+### Another short heading
 
-Senator Elizabeth Warren said executives who set loose AI that puts people at risk should face serious consequences, including jail if someone gets hurt. At the Council on Foreign Relations she proposed blocking self-improving frontier models, requiring standards for training and disclosure, and placing government inspectors inside AI companies. She pointed to Nvidia chief Jensen Huang's testimony and said he could not explain how advanced American chips reached China, calling that a reason firms should not police themselves.
+Alarm bells
+Two or three sentences of concerning news. This is the second sentence.
 
-[The Guardian](https://www.theguardian.com/us-news/2026/dec/09/elizabeth-warren-ai-executives-jail-time)
-
-### Algorithms would no longer get to fire people
-
-Euronews reported a leaked draft of the European Commission's Quality Jobs Act, expected on December 15, that would stop an algorithm from firing a worker. A human would have to make any decision to end a contract, and the draft would also ban systems that infer a worker's emotions or political views, or that read brain data to judge them. The text is not law yet, but it treats automated management as a direct risk to jobs and private life.
-
-[Euronews](https://www.euronews.com/2026/12/09/youre-fired-eu-moves-to-ban-algorithmic-sacking)
-
-### A layoff notice that companies may leave blank
-
-On January 1, California's SB 951 starts requiring larger employers to say when a mass layoff is caused in whole or in substantial part by AI or automation, and to name the jobs and the technology. The rule skips companies with fewer than 75 workers, and because substantial part is undefined, a firm that leaves the AI box unchecked may be difficult to challenge. New York asked a similar question in 2025, and of the more than 160 companies that filed layoff notices that year, not one said AI was the reason.
-
-[KQED](https://www.kqed.org/news/12113123/california-will-soon-require-employers-to-state-it-plainly-when-ai-replaces-workers)
+[Publication](https://example.com/other)
 ```
 
 The forecast label and the 1–10 risk index come from `risk_score` only. `progress_score` is the progress bar and does not change the label or the index.
 
-Index = `min(10, max(1, round(risk_score / 10)))`. Scores of 0–4 round to 0 and are shown as 1. A score of 100 is 10. December 9’s risk score of 61 is index 6.
+Index = `min(10, max(1, round(risk_score / 10)))`. Scores of 0–4 round to 0 and are shown as 1. A score of 100 is 10. A risk score of 61 is index 6.
 
 | Index | Forecast |
 | --- | --- |
@@ -123,63 +100,6 @@ Index = `min(10, max(1, round(risk_score / 10)))`. Scores of 0–4 round to 0 an
 | 8–10 | Severe |
 
 The sparkline plots that index for up to seven editions. Days without a post stay empty.
-
-### Full example
-
-This is the whole file `content/posts/2026-12-09.md`. Copy it and replace the text. A test fails if this example and that file drift apart.
-
-```markdown
----
-title: "Sharper scientific tools, and a harder line on who controls AI"
-date: "2026-12-09"
-summary: "December 9 brought sharper scientific tools, from a model that identifies unknown molecules to methods that shrink large neural networks. It also brought US and European proposals to limit self-policing, algorithmic firing, and layoffs that never mention AI."
-progress_score: 68
-risk_score: 61
-meter_note: "Sample reading: a risk score of 61 is a storm warning on the index, even though the day's research still outruns those warnings."
----
-
-The day's research made two practical promises: name the chemicals instruments cannot, and run strong models on hardware that is small and cheap. Alongside that progress, lawmakers moved to treat unsafe models, automated firing, and silent AI layoffs as problems for people and the economy, not only for companies.
-
-## The good news
-
-### A model that names unknown molecules
-
-MIT researchers published ICEBERG 2.0, a deep-learning model that predicts how an unknown molecule would break apart in a mass spectrometer and then ranks the most likely chemical structures. In tests it placed the right molecule among its top 10 guesses with up to 92 percent accuracy, and it was 15 percent better at naming the structure on the first try than the earlier version. Reported in Nature Methods, it was demonstrated on depression biomarkers and on a previously unknown chemical that forms when a pesticide breaks down in water.
-
-[MIT News](https://news.mit.edu/2026/better-way-to-identify-unknown-molecules-1209)
-
-### Smaller models that keep up with large ones
-
-Network of Theseus, from an MIT-led team, transfers what a large neural network has learned into a smaller design that needs less memory and power. Tested networks gained about 22 percent compared with replacing layers at random, and the smaller models matched transformers and convolutional networks. The guide model does not have to be trained on the final task, which could cut the cost of putting capable models on medical devices and other small hardware.
-
-[MIT News](https://news.mit.edu/2026/designing-deep-learning-models-require-less-memory-power-when-deployed-1209)
-
-### A faster diffusion language model
-
-NVIDIA researchers described DiLaDiff, a diffusion language model that learns a compact latent space so it can keep track of relationships between the words it generates. They report that, even before distillation, it beat a masked-diffusion baseline and sped up inference, and that distillation makes the extra step cheap relative to decoding. The work is dated December 9 and is listed as a NeurIPS 2026 paper.
-
-[NVIDIA Research](https://research.nvidia.com/publication/2026-12_diladiff-distilled-latent-augmented-diffusion-language-modeling)
-
-## The concerning news
-
-### Jail time, inspectors, and a proposed ban on runaway models
-
-Senator Elizabeth Warren said executives who set loose AI that puts people at risk should face serious consequences, including jail if someone gets hurt. At the Council on Foreign Relations she proposed blocking self-improving frontier models, requiring standards for training and disclosure, and placing government inspectors inside AI companies. She pointed to Nvidia chief Jensen Huang's testimony and said he could not explain how advanced American chips reached China, calling that a reason firms should not police themselves.
-
-[The Guardian](https://www.theguardian.com/us-news/2026/dec/09/elizabeth-warren-ai-executives-jail-time)
-
-### Algorithms would no longer get to fire people
-
-Euronews reported a leaked draft of the European Commission's Quality Jobs Act, expected on December 15, that would stop an algorithm from firing a worker. A human would have to make any decision to end a contract, and the draft would also ban systems that infer a worker's emotions or political views, or that read brain data to judge them. The text is not law yet, but it treats automated management as a direct risk to jobs and private life.
-
-[Euronews](https://www.euronews.com/2026/12/09/youre-fired-eu-moves-to-ban-algorithmic-sacking)
-
-### A layoff notice that companies may leave blank
-
-On January 1, California's SB 951 starts requiring larger employers to say when a mass layoff is caused in whole or in substantial part by AI or automation, and to name the jobs and the technology. The rule skips companies with fewer than 75 workers, and because substantial part is undefined, a firm that leaves the AI box unchecked may be difficult to challenge. New York asked a similar question in 2025, and of the more than 160 companies that filed layoff notices that year, not one said AI was the reason.
-
-[KQED](https://www.kqed.org/news/12113123/california-will-soon-require-employers-to-state-it-plainly-when-ai-replaces-workers)
-```
 
 ## Local development
 

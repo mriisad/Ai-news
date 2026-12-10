@@ -28,7 +28,7 @@ const sparkPath = known.map((point, index) => `${index === 0 ? 'M' : 'L'} ${poin
   reading && (
     <section class="meter" aria-label="AI Risk Meter">
       <div class={`glass forecast-card forecast-${forecastClass}`}>
-        <p class="meter-kicker">Today's forecast · sample values</p>
+        <p class="meter-kicker">Today's forecast</p>
         <div class="forecast-row">
           <svg class="forecast-icon" viewBox="0 0 48 48" aria-hidden="true">
             {reading.forecast === 'Sunny' && (

@@ -1,9 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { formatDate, getPosts } from '../lib/posts';
-import { postPath } from '../lib/site';
 
-const first = getPosts().find((post) => post.date === '2026-12-09');
 const description =
   'A daily digest of AI news: the good, and the concerning. Short stories, each with a source.';
 ---
@@ -22,14 +19,6 @@ const description =
     </p>
     <p>
       An edition is dated the day it is published and covers the previous day’s news.
-      {
-        first && (
-          <>
-            {' '}
-            The first edition, <a href={postPath(first.slug)}>{formatDate(first.date)}</a>, is the exception: it was written from reporting published that same day.
-          </>
-        )
-      }
     </p>
   </article>
 </Base>
