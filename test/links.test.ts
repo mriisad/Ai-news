@@ -32,6 +32,15 @@ function fileExistsForPathname(pathname: string): boolean {
   return fs.existsSync(path.join(dist, `${decodeURIComponent(normalized.slice(1))}.html`));
 }
 
+function postSlugs(): string[] {
+  return fs
+    .readdirSync(path.join(process.cwd(), 'content', 'posts'))
+    .filter((name) => /^\d{4}-\d{2}-\d{2}\.md$/.test(name))
+    .map((name) => name.slice(0, 10))
+    .sort()
+    .reverse();
+}
+
 function collectUrls(text: string): string[] {
   const urls: string[] = [];
   for (const pattern of [
@@ -98,14 +107,18 @@ test('generated links resolve to built files', () => {
     checked.add(bare);
   }
 
-  for (const route of ['/', '/about', '/archive', '/posts/2026-12-09', '/rss.xml']) {
+  const slugs = postSlugs();
+  assert.ok(slugs.length >= 1);
+  const newest = slugs[0];
+  assert.ok(newest);
+  for (const route of ['/', '/about', '/archive', '/rss.xml', ...slugs.map((slug) => `/posts/${slug}`)]) {
     assert.equal(checked.has(route), true, `missing generated link ${route}`);
     assert.equal(fileExistsForPathname(route), true, `${route} does not resolve to a built file`);
   }
 
-  const postHtml = fs.readFileSync(path.join(dist, 'posts', '2026-12-09', 'index.html'), 'utf8');
+  const postHtml = fs.readFileSync(path.join(dist, 'posts', newest, 'index.html'), 'utf8');
   const postCanonical = postHtml.match(/rel="canonical" href="([^"]+)"/)?.[1];
-  assert.equal(postCanonical, new URL('/posts/2026-12-09', site).href);
+  assert.equal(postCanonical, new URL(`/posts/${newest}`, site).href);
 
   const aboutCanonical = fs
     .readFileSync(path.join(dist, 'about', 'index.html'), 'utf8')
@@ -121,7 +134,12 @@ test('generated links resolve to built files', () => {
   assert.equal(itemLink, postCanonical);
 
   const sitemap = fs.readFileSync(path.join(dist, 'sitemap-0.xml'), 'utf8');
-  for (const href of [homeCanonical, aboutCanonical, archiveCanonical, postCanonical]) {
+  for (const href of [
+    homeCanonical,
+    aboutCanonical,
+    archiveCanonical,
+    ...slugs.map((slug) => new URL(`/posts/${slug}`, site).href),
+  ]) {
     assert.ok(sitemap.includes(`<loc>${href}</loc>`), `sitemap is missing ${href}`);
   }
 });
