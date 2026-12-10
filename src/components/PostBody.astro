@@ -23,7 +23,10 @@ const { overview, good, concerning } = Astro.props;
   {
     good.map((story) => (
       <article class="story">
-        <h3>{story.heading}</h3>
+        <h3>
+          {story.heading}
+          {story.alarm && <span class="alarm-tag">Alarm bells</span>}
+        </h3>
         <p>{story.body}</p>
         <p class="source">
           <span>Source</span>{' '}
@@ -40,7 +43,10 @@ const { overview, good, concerning } = Astro.props;
   {
     concerning.map((story) => (
       <article class="story">
-        <h3>{story.heading}</h3>
+        <h3>
+          {story.heading}
+          {story.alarm && <span class="alarm-tag">Alarm bells</span>}
+        </h3>
         <p>{story.body}</p>
         <p class="source">
           <span>Source</span>{' '}

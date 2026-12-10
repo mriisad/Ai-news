@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { countSentences, formatDate, getPosts, groupByYear, parsePost } from '../src/lib/posts.ts';
+import { clockLabel, readMeter } from '../src/lib/meter.ts';
+import { alarmCount, countSentences, formatDate, getPosts, groupByYear, parsePost } from '../src/lib/posts.ts';
 
 const samplePath = 'content/posts/2026-12-09.md';
 const sample = fs.readFileSync(samplePath, 'utf8');
@@ -27,6 +28,44 @@ test('the sample edition parses and matches the README example', () => {
   }
   assert.equal(post.good[0]?.sourceLabel, 'MIT News');
   assert.equal(post.concerning[2]?.sourceLabel, 'KQED');
+  assert.equal(post.progressScore, 68);
+  assert.equal(post.riskScore, 61);
+  assert.equal(post.meterNote?.startsWith('Sample reading:'), true);
+  assert.equal(alarmCount(post), 0);
+  for (const story of [...post.good, ...post.concerning]) {
+    assert.equal(story.alarm, false);
+  }
+});
+
+test('the risk meter reads sample scores and optional alarm bells', () => {
+  const reading = readMeter(68, 61, 0);
+  assert.equal(reading.secondsToMidnight, 118);
+  assert.equal(clockLabel(reading.secondsToMidnight), '118 seconds to midnight');
+  assert.equal(reading.forecast, 'Partly cloudy');
+  assert.equal(reading.riskIndex, 5);
+  assert.equal(readMeter(0, 100).secondsToMidnight, 15);
+  assert.equal(readMeter(100, 0).forecast, 'Sunny');
+  assert.equal(readMeter(10, 90).forecast, 'Severe');
+
+  const alarmed = parsePost(
+    sample.replace(
+      '### Jail time, inspectors, and a proposed ban on runaway models\n\n',
+      '### Jail time, inspectors, and a proposed ban on runaway models\n\nAlarm bells\n\n',
+    ),
+    samplePath,
+  );
+  assert.equal(alarmed.concerning[0]?.alarm, true);
+  assert.equal(alarmCount(alarmed), 1);
+  assert.equal(alarmed.concerning[0]?.body.startsWith('Senator Elizabeth Warren'), true);
+
+  assert.throws(
+    () => parsePost(sample.replace('progress_score: 68\n', ''), samplePath),
+    /must be set together/,
+  );
+  assert.throws(
+    () => parsePost(sample.replace('progress_score: 68', 'progress_score: 101'), samplePath),
+    /integer from 0 to 100/,
+  );
 });
 
 test('getPosts returns the sample edition newest first', () => {

@@ -1,0 +1,78 @@
+---
+import { alarmCount, type Post } from '../lib/posts';
+import { clockLabel, readMeter } from '../lib/meter';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const alarms = alarmCount(post);
+const reading =
+  post.progressScore != null && post.riskScore != null
+    ? readMeter(post.progressScore, post.riskScore, alarms)
+    : null;
+
+const ticks = reading
+  ? Array.from({ length: 60 }, (_, index) => {
+      const theta = (index / 60) * Math.PI * 2 - Math.PI / 2;
+      const major = index % 5 === 0;
+      const inner = major ? 74 : 82;
+      const outer = 90;
+      return {
+        x1: 100 + Math.cos(theta) * inner,
+        y1: 100 + Math.sin(theta) * inner,
+        x2: 100 + Math.cos(theta) * outer,
+        y2: 100 + Math.sin(theta) * outer,
+        major,
+      };
+    })
+  : [];
+
+const handAngle = reading ? -((reading.secondsToMidnight / 60) * 6) : 0;
+---
+
+{
+  reading && (
+    <section class="meter" aria-label="AI Risk Meter">
+      <div class="clock-wrap">
+        <svg class="clock" viewBox="0 0 200 200" role="img" aria-label={clockLabel(reading.secondsToMidnight)}>
+          <circle class="clock-face" cx="100" cy="100" r="94" />
+          {ticks.map((tick) => (
+            <line
+              x1={tick.x1}
+              y1={tick.y1}
+              x2={tick.x2}
+              y2={tick.y2}
+              class:list={['tick', tick.major && 'tick-major']}
+            />
+          ))}
+          <g class="hand" transform={`rotate(${handAngle} 100 100)`}>
+            <line x1="100" y1="108" x2="100" y2="34" />
+          </g>
+          <circle class="clock-pin" cx="100" cy="100" r="4.5" />
+        </svg>
+      </div>
+      <div class="meter-copy">
+        <p class="meter-kicker">AI Risk Meter · sample values</p>
+        <p class="clock-readout">{clockLabel(reading.secondsToMidnight)}</p>
+        <p class="meter-scores">
+          <span>Progress {reading.progress}</span>
+          <span>Risk {reading.risk}</span>
+        </p>
+        <p class="why">
+          <span>Why today's reading</span>
+          {post.meterNote}
+        </p>
+        <p class="alarm-key">
+          <span class="alarm-tag">Alarm bells</span>
+          {alarms === 0
+            ? 'No insider alarm today. The tag marks a CEO, researcher, or employee who leaves a lab and sounds the alarm.'
+            : alarms === 1
+              ? 'One insider alarm is in this edition and is already weighed in the risk score.'
+              : `${alarms} insider alarms are in this edition and are already weighed in the risk score.`}
+        </p>
+      </div>
+    </section>
+  )
+}

@@ -3,6 +3,7 @@ import '@fontsource-variable/fraunces/wght.css';
 import '@fontsource-variable/newsreader/wght-italic.css';
 import '@fontsource-variable/newsreader/wght.css';
 import '@fontsource-variable/outfit/wght.css';
+import '@fontsource-variable/space-grotesk/wght.css';
 import '../styles/global.css';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_SHORT } from '../lib/site';
 
@@ -82,6 +83,12 @@ const pageTitle = path === '/' ? SITE_NAME : `${title} · ${SITE_SHORT}`;
     {json && <script type="application/ld+json" set:html={json} />}
   </head>
   <body>
+    <svg class="grain" aria-hidden="true">
+      <filter id="grain">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="4" stitchTiles="stitch"></feTurbulence>
+      </filter>
+      <rect width="100%" height="100%" filter="url(#grain)"></rect>
+    </svg>
     <a class="skip" href="#content">Skip to content</a>
     <header class="site-header">
       <div class="wrap">

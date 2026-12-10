@@ -7,6 +7,8 @@ export interface Story {
   body: string;
   sourceLabel: string;
   sourceUrl: string;
+  /** Insider warning: a CEO, researcher, or employee left a lab and sounded the alarm. */
+  alarm: boolean;
 }
 
 export interface Post {
@@ -17,6 +19,11 @@ export interface Post {
   overview: string;
   good: Story[];
   concerning: Story[];
+  /** Optional 0–100 editorial score. Null when the edition has no risk meter. */
+  progressScore: number | null;
+  riskScore: number | null;
+  /** One sentence shown as "Why today's reading". Null when the meter is omitted. */
+  meterNote: string | null;
 }
 
 const GOOD_HEADING = 'The good news';
@@ -180,9 +187,18 @@ function parseStories(sectionLines: string[], sectionName: string, file: string)
     if (nonEmptyIndexes.length < 2) {
       fail(file, `story "${heading}" needs a paragraph and a source link`);
     }
-    const sourceEntry = nonEmptyIndexes[nonEmptyIndexes.length - 1];
+    const storyLines = [...nonEmptyIndexes];
+    let alarm = false;
+    if (storyLines[0]?.line === 'Alarm bells') {
+      alarm = true;
+      storyLines.shift();
+    }
+    if (storyLines.length < 2) {
+      fail(file, `story "${heading}" needs a paragraph and a source link`);
+    }
+    const sourceEntry = storyLines[storyLines.length - 1];
     if (!sourceEntry) fail(file, `story "${heading}" is missing a source link`);
-    const bodyEntries = nonEmptyIndexes.slice(0, -1);
+    const bodyEntries = storyLines.slice(0, -1);
     const firstBody = bodyEntries[0]?.index ?? 0;
     const lastBody = bodyEntries[bodyEntries.length - 1]?.index ?? 0;
     for (let index = firstBody; index <= lastBody; index += 1) {
@@ -197,7 +213,7 @@ function parseStories(sectionLines: string[], sectionName: string, file: string)
     assertPlainText(body, file, `story "${heading}"`);
     assertSentences(body, 2, 3, file, `story "${heading}"`);
     const source = parseSource(sourceEntry.line, file, heading);
-    return { heading, body, ...source };
+    return { heading, body, alarm, ...source };
   });
 }
 
@@ -267,14 +283,57 @@ export function parsePost(raw: string, file = 'content/posts/draft.md'): Post {
   assertPlainText(summary, file, 'summary');
   assertSentences(summary, 1, 2, file, 'summary');
 
+  const meter = parseMeter(data, file);
   const sections = parseSections(parsed.content, file);
   return {
     slug: slug === 'draft' ? date : slug,
     title,
     date,
     summary,
+    ...meter,
     ...sections,
   };
+}
+
+function asScore(value: unknown, file: string, field: string): number {
+  const numeric =
+    typeof value === 'number'
+      ? value
+      : typeof value === 'string' && /^-?\d+$/.test(value.trim())
+        ? Number(value.trim())
+        : Number.NaN;
+  if (!Number.isInteger(numeric) || numeric < 0 || numeric > 100) {
+    fail(file, `"${field}" must be an integer from 0 to 100`);
+  }
+  return numeric;
+}
+
+function parseMeter(
+  data: Record<string, unknown>,
+  file: string,
+): { progressScore: number | null; riskScore: number | null; meterNote: string | null } {
+  const hasProgress = Object.prototype.hasOwnProperty.call(data, 'progress_score');
+  const hasRisk = Object.prototype.hasOwnProperty.call(data, 'risk_score');
+  const hasNote = Object.prototype.hasOwnProperty.call(data, 'meter_note');
+  if (!hasProgress && !hasRisk && !hasNote) {
+    return { progressScore: null, riskScore: null, meterNote: null };
+  }
+  if (!hasProgress || !hasRisk || !hasNote) {
+    fail(file, 'progress_score, risk_score, and meter_note must be set together');
+  }
+  const meterNote = asSingleLine(data.meter_note, file, 'meter_note');
+  if (meterNote.length > 400) fail(file, 'meter_note is longer than 400 characters');
+  assertPlainText(meterNote, file, 'meter_note');
+  assertSentences(meterNote, 1, 1, file, 'meter_note');
+  return {
+    progressScore: asScore(data.progress_score, file, 'progress_score'),
+    riskScore: asScore(data.risk_score, file, 'risk_score'),
+    meterNote,
+  };
+}
+
+export function alarmCount(post: Post): number {
+  return [...post.good, ...post.concerning].filter((story) => story.alarm).length;
 }
 
 export function getPosts(): Post[] {
