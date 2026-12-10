@@ -1,6 +1,6 @@
 ---
 import { alarmCount, type Post } from '../lib/posts';
-import { clockLabel, readMeter } from '../lib/meter';
+import { readMeter } from '../lib/meter';
 
 interface Props {
   post: Post;
@@ -13,53 +13,54 @@ const reading =
     ? readMeter(post.progressScore, post.riskScore, alarms)
     : null;
 
-const ticks = reading
-  ? Array.from({ length: 60 }, (_, index) => {
-      const theta = (index / 60) * Math.PI * 2 - Math.PI / 2;
-      const major = index % 5 === 0;
-      const inner = major ? 74 : 82;
-      const outer = 90;
-      return {
-        x1: 100 + Math.cos(theta) * inner,
-        y1: 100 + Math.sin(theta) * inner,
-        x2: 100 + Math.cos(theta) * outer,
-        y2: 100 + Math.sin(theta) * outer,
-        major,
-      };
-    })
-  : [];
-
-const handAngle = reading ? -((reading.secondsToMidnight / 60) * 6) : 0;
+const tilt = reading ? (reading.tilt + 1) / 2 : 0.5;
+const degrees = 180 - tilt * 180;
+const radians = (degrees * Math.PI) / 180;
+const needleX = 160 + Math.cos(radians) * 108;
+const needleY = 160 - Math.sin(radians) * 108;
+const stance =
+  !reading ? '' : reading.tilt < -0.05 ? 'Leaning hopeful' : reading.tilt > 0.05 ? 'Leaning alarming' : 'Even';
 ---
 
 {
   reading && (
     <section class="meter" aria-label="AI Risk Meter">
-      <div class="clock-wrap">
-        <svg class="clock" viewBox="0 0 200 200" role="img" aria-label={clockLabel(reading.secondsToMidnight)}>
-          <circle class="clock-face" cx="100" cy="100" r="94" />
-          {ticks.map((tick) => (
-            <line
-              x1={tick.x1}
-              y1={tick.y1}
-              x2={tick.x2}
-              y2={tick.y2}
-              class:list={['tick', tick.major && 'tick-major']}
-            />
-          ))}
-          <g class="hand" transform={`rotate(${handAngle} 100 100)`}>
-            <line x1="100" y1="108" x2="100" y2="34" />
-          </g>
-          <circle class="clock-pin" cx="100" cy="100" r="4.5" />
-        </svg>
-      </div>
-      <div class="meter-copy">
+      <div class="glass gauge-card">
         <p class="meter-kicker">AI Risk Meter · sample values</p>
-        <p class="clock-readout">{clockLabel(reading.secondsToMidnight)}</p>
-        <p class="meter-scores">
-          <span>Progress {reading.progress}</span>
-          <span>Risk {reading.risk}</span>
-        </p>
+        <svg class="gauge" viewBox="0 0 320 188" role="img" aria-label={`${stance}. Progress ${reading.progress}, risk ${reading.risk}.`}>
+          <defs>
+            <linearGradient id="gauge-gradient" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#3dff9a" />
+              <stop offset="50%" stop-color="#d7e36a" />
+              <stop offset="100%" stop-color="#ffb020" />
+            </linearGradient>
+          </defs>
+          <path class="gauge-track" d="M20 160 A140 140 0 0 1 300 160" />
+          <path class="gauge-arc" d="M20 160 A140 140 0 0 1 300 160" stroke="url(#gauge-gradient)" />
+          <line class="needle" x1="160" y1="160" x2={needleX} y2={needleY} />
+          <circle class="needle-pin" cx="160" cy="160" r="7" />
+        </svg>
+        <div class="gauge-ends">
+          <span>Hopeful</span>
+          <span>Alarming</span>
+        </div>
+        <p class="gauge-stance">{stance}</p>
+      </div>
+      <div class="glass score-card">
+        <p class="score-label">Progress score</p>
+        <p class="score-num good">{reading.progress}</p>
+        <div class="bar" aria-hidden="true">
+          <span class="bar-fill good" style={`width: ${reading.progress}%`} />
+        </div>
+      </div>
+      <div class="glass score-card">
+        <p class="score-label">Risk score</p>
+        <p class="score-num risk">{reading.risk}</p>
+        <div class="bar" aria-hidden="true">
+          <span class="bar-fill risk" style={`width: ${reading.risk}%`} />
+        </div>
+      </div>
+      <div class="glass why-card">
         <p class="why">
           <span>Why today's reading</span>
           {post.meterNote}

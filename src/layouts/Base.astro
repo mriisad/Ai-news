@@ -1,9 +1,6 @@
 ---
-import '@fontsource-variable/fraunces/wght.css';
-import '@fontsource-variable/newsreader/wght-italic.css';
-import '@fontsource-variable/newsreader/wght.css';
-import '@fontsource-variable/outfit/wght.css';
 import '@fontsource-variable/space-grotesk/wght.css';
+import '@fontsource-variable/syne/wght.css';
 import '../styles/global.css';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_SHORT } from '../lib/site';
 
@@ -41,20 +38,15 @@ const pageTitle = path === '/' ? SITE_NAME : `${title} · ${SITE_SHORT}`;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f3eee4" />
+    <meta name="theme-color" content="#07080d" />
     <script is:inline>
       (function () {
         try {
           var stored = localStorage.getItem('theme');
-          var theme =
-            stored === 'light' || stored === 'dark'
-              ? stored
-              : window.matchMedia('(prefers-color-scheme: dark)').matches
-                ? 'dark'
-                : 'light';
+          var theme = stored === 'light' || stored === 'dark' ? stored : 'dark';
           document.documentElement.setAttribute('data-theme', theme);
           var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', theme === 'dark' ? '#141311' : '#f3eee4');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#07080d' : '#eef1f6');
         } catch (e) {}
       })();
     </script>
@@ -111,7 +103,7 @@ const pageTitle = path === '/' ? SITE_NAME : `${title} · ${SITE_SHORT}`;
           <a href="/about" aria-current={currentPath === '/about' ? 'page' : undefined}>About</a>
           <a href="/rss.xml">RSS</a>
           <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">
-            <span data-theme-label>Dark mode</span>
+            <span data-theme-label>Light mode</span>
           </button>
         </nav>
       </div>
@@ -144,7 +136,7 @@ const pageTitle = path === '/' ? SITE_NAME : `${title} · ${SITE_SHORT}`;
           try {
             localStorage.setItem('theme', theme);
           } catch (e) {}
-          if (meta) meta.setAttribute('content', theme === 'dark' ? '#141311' : '#f3eee4');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#07080d' : '#eef1f6');
           if (button) button.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
           if (label) label.textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
         }
